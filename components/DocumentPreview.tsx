@@ -9,9 +9,10 @@ type Props = {
   fileUrl: string | null;
   fileType: string;
   isSample: boolean;
+  isRealAi?: boolean;
 };
 
-export default function DocumentPreview({ previewLines, activeEvidence, fileUrl, fileType, isSample }: Props) {
+export default function DocumentPreview({ previewLines, activeEvidence, fileUrl, fileType, isSample, isRealAi }: Props) {
   const lineRefs = useRef<Record<string, HTMLParagraphElement | null>>({});
 
   useEffect(() => {
@@ -25,17 +26,17 @@ export default function DocumentPreview({ previewLines, activeEvidence, fileUrl,
   return (
     <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-5 shadow-sm sm:p-7">
       {fileUrl && fileType.startsWith("image/") && (
-        // Local object URL preview only — the file is not sent anywhere.
+        // Local object URL preview; analysis upload happens separately via /api/analyze.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={fileUrl} alt="Preview of the uploaded document" className="mb-6 max-h-96 w-full rounded-lg object-contain" />
       )}
       {fileUrl && fileType === "application/pdf" && (
         <div className="mb-6">
           <iframe title="Preview of the uploaded PDF" src={`${fileUrl}#page=1`} className="h-80 w-full rounded-lg border border-[var(--color-line)]" />
-          <p className="mt-2 text-xs text-[var(--color-ink-soft)]">Your PDF, previewed locally. The mock summary below does not read this file.</p>
+          <p className="mt-2 text-xs text-[var(--color-ink-soft)]">Your PDF, previewed locally.</p>
         </div>
       )}
-      <div aria-label={isSample ? "Sample document text" : "Sample analysis text"}>
+      <div aria-label={isSample ? "Sample document text" : "Extracted document text"}>
         <div className="font-[family-name:var(--font-doc)] text-[15px] leading-7 text-[var(--color-ink)]">
           {previewLines.map((line, i) => {
             const active = activeEvidence === line.evidenceId && line.evidenceId;
@@ -55,7 +56,9 @@ export default function DocumentPreview({ previewLines, activeEvidence, fileUrl,
       <p className="mt-5 border-t border-[var(--color-line)] pt-3 text-xs leading-relaxed text-[var(--color-ink-soft)]">
         {isSample
           ? "Sample letter text used for the mock preview."
-          : "These lines are the sample text behind the mock analysis. A real CLEARI analysis (Milestone 2+) will quote your own document here."}
+          : isRealAi
+            ? "Lines extracted from your document, shown with their page numbers. Highlighted lines are the quoted evidence behind each claim."
+            : "These lines are the sample text behind the mock analysis."}
       </p>
     </div>
   );

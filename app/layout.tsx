@@ -12,7 +12,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "CLEARI — Document intelligence workspace",
   description:
-    "CLEARI milestone 1: a design-preview workspace for understanding documents in plain language. Mock analysis only — no AI provider is connected yet.",
+    "CLEARI: upload a PDF or photo and get a plain-language summary, key facts, deadlines and next steps — each tied to quoted evidence from your document. Includes a clearly labelled sample workspace.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -34,7 +34,7 @@ export default function UploadZone({ onFile, onSample, busy }: Props) {
       <p className="mt-4 text-lg font-semibold">Drag a document here, or choose a file</p>
       <p id="upload-rules" className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--color-ink-soft)]">
         PDF or image (PNG, JPG, WebP, GIF), up to {MAX_FILE_BYTES / 1024 / 1024} MB.
-        Your file stays in this browser tab and is never uploaded in Milestone 1.
+        Your file is sent to the CLEARI server for AI analysis and is not stored. The sample workspace stays entirely in your browser.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button

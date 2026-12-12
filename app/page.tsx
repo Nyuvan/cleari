@@ -12,8 +12,8 @@ export default function Home() {
           CLEARI<span className="text-[var(--color-accent)]">.</span>
         </p>
         <p className="rounded-full border border-[var(--color-mock-line)] bg-[var(--color-mock-bg)] px-3 py-1.5 text-xs font-semibold sm:text-sm">
-          <span className="hidden sm:inline">Milestone 1 preview · mock data, no AI yet</span>
-          <span className="sm:hidden">Mock preview</span>
+          <span className="hidden sm:inline">AI-powered analysis · sample workspace is mock</span>
+          <span className="sm:hidden">AI-powered</span>
         </p>
       </header>
 
@@ -27,8 +27,9 @@ export default function Home() {
             steps — each one tied back to the words in your document.
           </p>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-soft)]">
-            This first build is a design preview with sample content. The upload flow is real; the analysis is
-            mocked until an AI provider is connected in a later milestone.
+            Uploaded documents are analysed by AI on the server and every fact is tied to a quoted line from
+            your document. The sample workspace below remains clearly labelled mock content. Free-tier AI may
+            retain submissions — avoid uploading highly sensitive documents.
           </p>
         </section>
 
@@ -62,7 +63,7 @@ export default function Home() {
       <footer className="border-t border-[var(--color-line)]">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-sm text-[var(--color-ink-soft)] sm:px-8">
           <p className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--color-ink)]">CLEARI.</p>
-          <p>Milestone 1 foundation · Mock analysis only — no AI provider connected.</p>
+          <p>AI-powered analysis · sample workspace is mock content, clearly labelled</p>
         </div>
       </footer>
     </div>

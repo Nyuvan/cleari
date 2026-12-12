@@ -54,3 +54,26 @@ sample data (`lib/mock-analysis.ts`).
 Tokens in `app/globals.css` (`@theme`): warm paper, ink, deep-green accent,
 highlighter yellow for evidence, mock-warning tints. Fraunces + Inter via
 `next/font/google`. CSS-first motion with `prefers-reduced-motion` fallbacks.
+
+## Milestone 2.1 implementation (real analysis pipeline)
+
+- `POST /api/analyze` (`app/api/analyze/route.ts`, Node runtime): multipart
+  `file` + optional `language` (`en` default, `hi` for Hindi). Re-validates with
+  `validateFile`, 60 s `AbortSignal.timeout`, maps errors to safe JSON
+  (`400` validation, `429` rate limit, `502` schema mismatch, `504` timeout).
+- `lib/ai/` (server-only): `types.ts` (`AiAdapter` + `AiAdapterError`),
+  `schema.ts` (Zod: summary, facts, deadlines, amounts, obligations,
+  eligibility, consequences, warnings, evidence with 1-based `page`, next
+  steps, preview lines, `epistemicStatus`), `grounding.ts` (normalized quote
+  verification against extracted text; unverified `document_fact` claims are
+  demoted to `interpretation`), `gemini.ts` (`gemini-3.8-flash` via REST
+  `fetch` + `responseSchema` + Zod + grounding; one retry on transient
+  failures), `index.ts` (`getAiAdapter()`, model overridable via `GEMINI_MODEL`).
+- UI (`components/Workspace.tsx`): real upload → loading → real workspace with
+  English/Hindi toggle, epistemic-status labels, extra claim sections, verified-
+  quote badges, and a Free-Tier privacy notice. Sample path unchanged and still
+  labelled mock. Real-analysis chat was added in M2.2 (`POST /api/chat`,
+  stateless over the extracted text; see HANDOFF.md).
+- **Measured during smoke tests:** English 3-page PDF → HTTP 200, all quotes
+  verified, correct page numbers, `not_in_document` for absent deadlines;
+  latency ~34–41 s; Hindi calls returned HTTP 429 (free-tier quota exhausted).

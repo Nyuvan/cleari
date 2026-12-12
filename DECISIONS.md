@@ -47,3 +47,29 @@ and Hindi extraction quality on actual user documents.
   clear notice in the UI not to upload sensitive/confidential personal
   documents (or link a billing account to move to Paid Tier before handling real
   private data).
+
+## Milestone 2.1 (real pipeline)
+
+- **REST `fetch`, not the `@google/genai` SDK.** Only new dependency is `zod`;
+  the Gemini generateContent REST endpoint is sufficient and keeps the bundle
+  and supply chain smaller.
+- **`responseSchema` + Zod + grounding (all three).** The first live call
+  without `responseSchema` returned schema-invalid JSON; enforcing the shape
+  at the API level fixed it. Schema-valid output is still not trusted: quotes
+  are re-verified against extracted text and unverified facts demoted.
+- **60 s timeout** (not 20 s): a tiny 3-page PDF took ~34–41 s live. A
+  `thinkingLevel: "low"` experiment was reverted because free-tier quota (429)
+  was exhausted before it could be verified — latency tuning is deferred.
+- **Hindi unverified:** English verified end-to-end; Hindi returned persistent
+  429s across cooldowns (daily quota). UI toggle and prompt path are wired.
+
+## Milestone 2.2 (grounded chat)
+
+- **Stateless chat:** the browser sends `extractedText` + known evidence to
+  `POST /api/chat` instead of re-uploading the file per question. The server
+  is the trust boundary: it re-verifies every returned quote against that
+  text, reuses known evidence IDs/pages when quotes match, and demotes
+  `document_fact` answers whose only evidence is unverified.
+- **No live verification:** quota remained exhausted and M2.2 forbade spending
+  calls, so provider behaviour is covered by stubbed-fetch unit tests; the
+  live chat/Hindi round-trip is deferred to M2.3.
