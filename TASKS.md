@@ -1,41 +1,32 @@
 # Tasks
 
-## Milestone 1 — Foundation and product experience ✅ (this build)
-
-- [x] Next.js App Router + TypeScript + Tailwind CSS via npm (Next 16, React 19, Tailwind 4)
-- [x] Responsive CLEARI interface (paper-and-ink editorial workspace)
-- [x] PDF/image upload with validation and clear feedback (type allow-list, non-empty, 10 MB)
-- [x] Mock analysis workspace: preview, plain-language summary, key facts, deadlines,
-      evidence references, next-step checklist, document-grounded (mock) chat
-- [x] Mock data clearly distinguished from real AI results (banners, labels, copy)
-- [x] Loading, empty, success, and error states
-- [x] Accessible interactions (skip link, focus-visible, aria-live/alert, labelled controls)
-      and reduced-motion support
-- [x] CSS-first animation; no animation dependencies
-- [x] Verification: unit tests (5/5), typecheck, production build, HTTP 200 smoke test,
-      desktop + mobile screenshots of the empty state
-
+## Milestone 1 — Foundation and product experience ✅
 ## Milestone 1.5 — Repository cleanup and final acceptance ✅
 
-- [x] Inspected both repos (outer: 0 commits/0 tracked; inner: clean, 2 commits)
-- [x] One canonical repo at `~/Projects/cleari`; M1 history preserved
-      (`c47254f` → `b4835d2` → M1.5 docs commit); backup bundle verified pre-move
-- [x] Redundant outer `.git` removed only after verification (nothing valuable)
-- [x] App runs from the canonical root (`npm test` 5/5, typecheck, build)
-- [x] Browser acceptance 15/15: valid 3-page PDF, valid PNG, invalid type,
-      oversized file, loading/success/error states, evidence navigation,
-      checklist, chat, desktop + mobile layouts
-- [x] GitHub: deferred by owner decision — no remote configured (see HANDOFF.md)
+## Milestone 2.0 — Runtime AI provider feasibility & architecture ✅
 
-## Milestone 2 — Real AI analysis (next)
+- [x] Inspected repo docs, source, and `package.json` (verified against code)
+- [x] Read-only local inference check (`ollama` not installed; Apple A18 Pro / 8.0 GB RAM → infeasible)
+- [x] Evaluated cloud providers on current Dec 2026 terms, free tier, PDF/vision, structured output, privacy
+- [x] Designed server-side adapter (`lib/ai/`), Zod grounding contract, English/Hindi support, error/retry rules
+- [x] Recorded decision in `ARCHITECTURE.md`, `DECISIONS.md`, `HANDOFF.md`
 
-- [ ] Choose AI/document-understanding provider; add secrets handling (`.env.local`, never committed)
-- [ ] Server-side upload endpoint with the same validation enforced server-side
-- [ ] Real extraction: summary, facts, deadlines, evidence with page/line grounding
-- [ ] Grounded chat against the uploaded document's extracted text
-- [ ] Storage, privacy/retention policy, and error handling for provider failures
+## Milestone 2.1 — Server AI adapter & analysis route (next)
+
+- [ ] Install `zod` and `@google/genai` (only required runtime dependencies)
+- [ ] Create `.env.local.example` (`GEMINI_API_KEY=`) and verify `.env*` stays gitignored
+- [ ] Implement `lib/ai/types.ts`, `lib/ai/schema.ts`, `lib/ai/gemini.ts`, `lib/ai/index.ts`
+- [ ] Implement `POST /api/analyze` with server-side `validateFile`, 20 s timeout, 1 transient retry
+- [ ] Smoke-test real PDF + PNG + Hindi output against `gemini-3.8-flash` (measure latency & schema pass rate)
+
+## Milestone 2.2 — Grounded chat & UI wiring
+
+- [ ] Implement `POST /api/chat` using the same adapter and `epistemicStatus` contract
+- [ ] Wire `components/Workspace.tsx` (`startMockAnalysis` → `/api/analyze`) and `components/ChatPanel.tsx` → `/api/chat`
+- [ ] Add English / Hindi language toggle and Free-Tier privacy notice (remove "Mock data" banner only when real AI responds; keep sample workspace clearly labelled as sample)
+- [ ] End-to-end verification (unit tests for Zod schemas + adapter error mapping, typecheck, build, browser checks)
 
 ## Later
 
+- [ ] Link Google Cloud Billing (Paid Tier) if handling private documents in production
 - [ ] Accounts/history, multiple documents, export/share
-- [ ] AGENTS.md split out from README/HANDOFF if the owner wants it as a separate file

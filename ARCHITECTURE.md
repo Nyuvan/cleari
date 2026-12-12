@@ -1,48 +1,56 @@
 # Architecture
 
-## Overview
+## Current state (Milestone 1.5 — implemented)
 
-Single-page Next.js (App Router) application. Milestone 1 is fully
-client-side: no server routes, no database, no AI provider, no file upload
-endpoint. Files are held as local object URLs and never leave the browser tab.
-
-## Layers
+Single-page Next.js 16 (App Router) application. All current runtime code is
+client-side: no API routes, no database, no AI SDK, no server-side upload.
+Files are validated in the browser (`lib/validate.ts`), held as local object
+URLs, previewed (`components/DocumentPreview.tsx`), and paired with typed
+sample data (`lib/mock-analysis.ts`).
 
 | Layer | Files | Responsibility |
 |---|---|---|
-| Routes | `app/layout.tsx`, `app/page.tsx` | Root layout, metadata, fonts, marketing shell + workspace mount |
-| Components | `components/Workspace.tsx` | State machine: `empty → loading → done` / `error`; composes all panels |
-| | `components/UploadZone.tsx` | Drag-and-drop and picker; keyboard accessible; describes limits |
-| | `components/DocumentPreview.tsx` | Image/PDF local preview, sample letter lines, evidence highlight + scroll |
-| | `components/ChatPanel.tsx` | Mock chat transcript, suggestion chips, canned replies with evidence links |
-| Domain | `lib/validate.ts` | Pure file validation: type allow-list, non-empty, 10 MB cap |
-| | `lib/mock-analysis.ts` | Typed sample analysis (summary, facts, deadlines, evidence, steps, lines) + keyword mock chat |
+| Routes | `app/layout.tsx`, `app/page.tsx` | Root layout, metadata, fonts, shell + workspace mount |
+| Components | `components/Workspace.tsx` | State machine (`empty → loading → done` / `error`) |
+| | `components/UploadZone.tsx` | Drag-and-drop + file picker (PDF/image, 10 MB cap) |
+| | `components/DocumentPreview.tsx` | Local image/PDF preview, sample lines, evidence highlight |
+| | `components/ChatPanel.tsx` | Chat transcript, suggestion chips, evidence jump buttons |
+| Domain | `lib/validate.ts` | Pure file validation (MIME allow-list, non-empty, 10 MB) |
+| | `lib/mock-analysis.ts` | Typed M1 mock analysis and canned keyword chat |
 
-## Data flow
+## Target runtime architecture (Milestone 2 — planned, not yet built)
 
-1. User picks/drops a file → `validateFile` runs in the browser.
-2. Invalid → inline `role="alert"` error with the fix; valid → object URL created.
-3. Simulated 1.4 s loading state (steps listed, `aria-live`) — no network call.
-4. Workspace renders the mock analysis. Evidence buttons set
-   `activeEvidence`; the preview flashes and scrolls to the matching line.
-5. Chat matches keywords against the sample letter (`mockChatReply`); replies
-   carry an evidence chip back into the preview.
+### Boundaries
+1. **Browser (`components/*`)**: Sends the validated file to `POST /api/analyze`
+   via `FormData` and sends follow-up questions to `POST /api/chat`. Never
+   receives or stores provider credentials.
+2. **Server Route Handlers (`app/api/analyze/route.ts`, `app/api/chat/route.ts`)**:
+   - Re-run `validateFile` on the server (trust boundary).
+   - Enforce request timeout (20 s via `AbortController`).
+   - Call the provider-independent adapter; map failures to safe, user-facing
+     JSON errors (`400` validation, `429` rate limit, `502`/`504` upstream).
+3. **Provider-independent AI adapter (`lib/ai/`)**:
+   - `lib/ai/types.ts` — `AiAdapter` interface (`analyzeDocument`, `answerQuestion`).
+   - `lib/ai/schema.ts` — Zod schemas for structured extraction and Q&A.
+   - `lib/ai/gemini.ts` — M2 implementation using `@google/genai` (server-only).
+   - `lib/ai/index.ts` — reads `GEMINI_API_KEY` from `process.env` (never
+     `NEXT_PUBLIC_*`) and exports the active adapter.
 
-## Where Milestone 2 plugs in
-
-- Replace `lib/mock-analysis.ts` contents with a real analysis response type
-  (same shapes: summary, facts, deadlines, evidence, nextSteps).
-- Add a server route/action for upload + AI provider; `Workspace` already
-  awaits a single `startMockAnalysis` call, so the swap point is one function.
-- Chat: replace `mockChatReply` with a grounded chat endpoint; the panel UI
-  (transcript, evidence chips) stays unchanged.
-- Document preview: replace sample lines with extracted page text/images and
-  per-evidence bounding boxes.
+### Grounding & truthfulness contract (enforced by Zod + prompt)
+- Every fact, deadline, and next step must reference an `evidenceId` whose
+  `EvidenceRef` carries a 1-based `page` number and verbatim `quote`.
+- Every claim and chat answer carries `epistemicStatus`:
+  - `"document_fact"` — directly stated in the document (requires evidence)
+  - `"interpretation"` — reasonable plain-language explanation derived from facts
+  - `"not_in_document"` — absent from the document (explicitly stated; never fabricated)
+- Output language parameter: `"en"` (English) or `"hi"` (Hindi), selectable per
+  request without duplicating components.
+- Retries: max 1 retry with short backoff on transient `429` / `503`; no retry
+  on `400` / `401` / schema-validation errors. If Zod validation fails after 1
+  retry, return a safe error state rather than unvalidated text.
 
 ## Design system
 
-Tokens live in `app/globals.css` (`@theme`): warm paper, ink, one deep-green
-accent, highlighter yellow for evidence, mock-warning tints. Fonts: Fraunces
-(display serif) + Inter (body) via `next/font/google`; document text in a
-system serif. Motion is CSS-only (`transform`/`opacity`, strong ease-out
-token, press scale 0.97), with a `prefers-reduced-motion` fallback to fades.
+Tokens in `app/globals.css` (`@theme`): warm paper, ink, deep-green accent,
+highlighter yellow for evidence, mock-warning tints. Fraunces + Inter via
+`next/font/google`. CSS-first motion with `prefers-reduced-motion` fallbacks.

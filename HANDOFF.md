@@ -2,72 +2,33 @@
 
 ## Where things stand
 
-M1 is built, verified, and committed in this repo (canonical root:
-`~/Projects/cleari`). Run it with `npm install && npm run dev`. There is **no AI provider, no backend, and no
-server-side upload** — by design. Uploaded files are previewed locally and
-never leave the browser; the workspace content is typed mock data
-(`lib/mock-analysis.ts`) clearly labelled on screen.
+M1, M1.5, and **M2.0 (feasibility & architecture)** are complete in
+`~/Projects/cleari`. No AI packages or runtime code were added in M2.0 — the
+app still runs the M1 mock workspace cleanly.
 
-## Verified (actual results)
+## M2.0 findings summary
 
-- `npm test` — 5/5 upload-validation tests pass
-  (valid PDF, valid PNG, empty rejected, >10 MB rejected, wrong type rejected).
-- `npm run typecheck` — clean.
-- `npm run build` — production build succeeds (route `/`, static).
-- Runtime smoke test — `npm run start`, `GET /` → 200; built CSS contains the
-  `prefers-reduced-motion` rules.
-- Screenshots (1440×900 and 390×844, Impeccable `shot`) — empty state renders
-  as designed; mobile header pill was found wrapping badly and fixed after
-  the first capture.
-- Real-browser click-through (headless Chrome over CDP): sample workspace
-  opens with summary, facts, deadlines, evidence, next steps and chat all
-  present; evidence selection sets `aria-pressed`; a chat question gets the
-  canned mock reply; uploading a `.txt` file shows the inline error alert.
-  This caught one real bug — the object-URL cleanup effect was cancelling
-  the loading timer, leaving the app stuck on the loading screen — fixed and
-  re-verified.
+1. **Verified state:** `~/Projects/cleari`, 3 commits (`c47254f`, `b4835d2`,
+   `ad5c57f`), clean tree before M2.0 edits, no remote, no `.env*`, no `AGENTS.md`.
+   `package.json` has Next 16.5.1, React 19.3.1, TypeScript 5.9, Tailwind 4.3.5.
+2. **Local inference:** Not feasible. `ollama` is not installed and the host
+   is an Apple A18 Pro with **8.0 GB** unified memory — insufficient for reliable
+   PDF/image vision, strict JSON citation schemas, and Hindi output.
+3. **Provider decision:** **Google Gemini Developer API (`gemini-3.8-flash`)**
+   via `@google/genai` + `zod` behind a thin server-side adapter (`lib/ai/`).
+   Chosen over OpenAI and Anthropic because both lack a free API tier for
+   current models, whereas Gemini Flash provides a free tier, native PDF/image
+   understanding (up to 50 MB / 1,000 pages), and native JSON Schema output.
+4. **Key privacy caveat (verified):** On Gemini's **Free Tier**, Google may use
+   submitted content to improve products (except EEA/UK/Switzerland). Linking
+   a Cloud Billing account upgrades the key to **Paid Tier** (no training use).
+   Show a clear UI notice while on Free Tier.
+5. **Unknowns:** Actual p95 latency and Hindi accuracy on target user documents
+   (to be measured in the M2.1 smoke test).
 
-## M1.5 acceptance (repository cleanup + final verification)
+## Exact next implementation step (M2.1)
 
-- **One canonical repo:** `~/Projects/cleari`. The inner `CLEARI/` repo's
-  `.git` was moved to the root after verifying the outer repo held nothing
-  valuable (0 commits, 0 tracked files, no remotes/stash/reflog). History
-  preserved intact: `c47254f` Initial commit → `b4835d2` Milestone 1 →
-  M1.5 docs commit. A pre-move bundle was verified and kept outside the repo.
-  Working tree clean; 23 tracked files; `.next/`, `node_modules/`,
-  `next-env.d.ts`, `tsbuildinfo` remain ignored. No `.env`/secret files exist.
-- **GitHub:** not connected — confirmed with the owner to skip for now. No
-  `gh` CLI installed, no remote configured. To connect later:
-  `git remote add origin <url> && git push -u origin main`.
-- **Browser acceptance (headless Chrome, real file input, 15/15 checks):**
-  invalid `.txt` → type error; 11 MB file → 10 MB error; valid 3-page PDF →
-  loading state → done state with PDF preview iframe and mock banner;
-  evidence click sets `aria-pressed` and highlights the line; checklist
-  tick updates to "1 of 4 done"; chat suggestion returns the canned mock
-  reply; valid PNG → done state with the image actually rendering
-  (`naturalWidth > 0`); 390px mobile layout has no horizontal overflow.
-- `npm test` 5/5, `npm run typecheck` clean, `npm run build` succeeds —
-  all re-run from the canonical root after the move.
-
-## Not verified / limitations
-- PDF preview uses an `<iframe src="objectURL#page=1">`; behaviour varies by
-  browser PDF viewer. The mock summary does not depend on it.
-- `next lint` no longer exists in Next 16, so there is no lint script; add
-  ESLint explicitly if wanted.
-
-## Environment notes
-
-- There is now exactly one git repo: `~/Projects/cleari/.git` (moved from the
-  former inner `CLEARI/.git` during M1.5; the `CLEARI/` subdirectory no
-  longer exists).
-- Impeccable was updated to v4.13.11 mid-task at the owner's request; its
-  installer dropped hook files into this repo (`.gemini/`, `.github/hooks/`),
-  which were removed — they are not part of the product.
-- Node 26 / npm 11 on macOS.
-
-## Next step
-
-Milestone 2: pick the AI provider, add a real server-side analysis pipeline
-behind `startMockAnalysis` in `components/Workspace.tsx`, and replace
-`lib/mock-analysis.ts` + `mockChatReply` with grounded results. See
-`TASKS.md`.
+Install `zod` and `@google/genai`, add `GEMINI_API_KEY` to `.env.local`
+(gitignored), and build `lib/ai/schema.ts` + `lib/ai/gemini.ts` +
+`POST /api/analyze` with server-side file validation, page-aware `EvidenceRef`,
+`epistemicStatus`, English/Hindi output, 20 s timeout, and max 1 transient retry.
