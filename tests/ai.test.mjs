@@ -114,7 +114,7 @@ test("adapter: schema-invalid provider JSON -> SCHEMA_MISMATCH", async () => {
   } finally { s.restore(); }
 });
 
-test("adapter: persistent 429 -> one retry then RATE_LIMIT", async () => {
+test("adapter: 429 -> RATE_LIMIT with exactly one provider request (no retry)", async () => {
   const s = stubFetch(async () => ({
     ok: false, status: 429,
     json: async () => ({ error: { message: "quota" } }),
@@ -122,6 +122,18 @@ test("adapter: persistent 429 -> one retry then RATE_LIMIT", async () => {
   try {
     const adapter = new GeminiAdapter("gemini-3.8-flash");
     await assert.rejects(adapter.analyzeDocument(opts), (e) => e instanceof AiAdapterError && e.type === "RATE_LIMIT");
+    assert.equal(s.calls(), 1);
+  } finally { s.restore(); }
+});
+
+test("adapter: retryable 5xx -> exactly two provider requests (one retry)", async () => {
+  const s = stubFetch(async () => ({
+    ok: false, status: 503,
+    json: async () => ({ error: { message: "unavailable" } }),
+  }));
+  try {
+    const adapter = new GeminiAdapter("gemini-3.8-flash");
+    await assert.rejects(adapter.analyzeDocument(opts), (e) => e instanceof AiAdapterError && e.type === "MODEL_UNAVAILABLE");
     assert.equal(s.calls(), 2);
   } finally { s.restore(); }
 });

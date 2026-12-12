@@ -391,7 +391,10 @@ Extract:
     try {
       data = await runCall();
     } catch (err: unknown) {
-      if (err instanceof AiAdapterError && err.retryable) {
+      // Never retry 429: quota exhaustion (daily free-tier limit) does not
+      // clear in 1.5s, so a retry only wastes a second provider call.
+      // Retryable 5xx retains the single retry.
+      if (err instanceof AiAdapterError && err.retryable && err.type !== "RATE_LIMIT") {
         await new Promise((r) => setTimeout(r, 1500));
         data = await runCall();
       } else {

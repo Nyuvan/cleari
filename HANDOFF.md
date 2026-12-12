@@ -104,6 +104,16 @@ page evidence), one present-answer chat question, one absent-answer question
 (expect `not_in_document`, no fabricated citation, status label + highlighting
 in browser), then the single measured `thinkingLevel: "low"` A/B above.
 
+## Quota-resilience fix (post-M3 audit recommendation, implemented)
+
+- `lib/ai/gemini.ts` `callGeminiJson()`: HTTP 429 `RATE_LIMIT` is never
+  retried (1.5 s retry cannot clear daily-quota exhaustion; it only doubled
+  provider calls). The single retry now applies to retryable 5xx only.
+  Timeout (60 s, shared), schemas, grounding, and UI behaviour unchanged.
+- Verified with stubbed provider (no live calls): 429 → 1 request,
+  503 → 2 requests, 400 → 1 request. `npm test` 25/25, typecheck clean,
+  build succeeds. Uncommitted, per instruction.
+
 ## M3 audit summary (2026-12-13, no code changed, no API spend)
 
 - **Re-verified today in browser:** empty state, EN/HI toggle, sample journey

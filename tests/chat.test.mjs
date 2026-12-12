@@ -105,7 +105,7 @@ test("adapter: invalid (fabricated) evidence from provider is demoted", async ()
   } finally { s.restore(); }
 });
 
-test("adapter: persistent 429 -> one retry then RATE_LIMIT (stubbed)", async () => {
+test("adapter: 429 -> RATE_LIMIT with exactly one provider request, no retry (stubbed)", async () => {
   const s = stubFetch(async () => ({
     ok: false, status: 429,
     json: async () => ({ error: { message: "quota" } }),
@@ -115,7 +115,7 @@ test("adapter: persistent 429 -> one retry then RATE_LIMIT (stubbed)", async () 
       new GeminiAdapter("gemini-3.8-flash").answerQuestion(chatOpts),
       (e) => e instanceof AiAdapterError && e.type === "RATE_LIMIT"
     );
-    assert.equal(s.calls(), 2);
+    assert.equal(s.calls(), 1);
   } finally { s.restore(); }
 });
 

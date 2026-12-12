@@ -53,6 +53,15 @@
 - [ ] Link Google Cloud Billing (Paid Tier) if handling private documents in production
 - [ ] Accounts/history, multiple documents, export/share
 
+## Quota-resilience fix (post-M3, `lib/ai/gemini.ts`)
+
+- [x] `callGeminiJson()` no longer retries HTTP 429 (`RATE_LIMIT`): quota
+      exhaustion does not clear in 1.5 s, so the retry only wasted a second
+      provider call. Single retry preserved for retryable 5xx only.
+- [x] Tests updated/added: 429 = exactly 1 request (analyze + chat),
+      503 = exactly 2 requests, 400 = 1 request. `npm test` 25/25,
+      typecheck clean, build succeeds. No API calls made.
+
 ## Milestone 3 — Hackathon readiness audit ✅ (audit only, no code changed)
 
 Classification (verified = actually exercised live, not merely compiled/stubbed):
