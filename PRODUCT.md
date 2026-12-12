@@ -1,0 +1,17 @@
+# Product context (Impeccable init — inferred from the M1 brief, owner to confirm)
+
+CLEARI helps people who receive dense, consequential documents — lease
+letters, contracts, bills, official notices — understand them in plain
+language: a short summary, the key facts and deadlines, evidence for every
+claim, next steps, and questions answered from the document itself.
+
+- **Audience:** non-specialist readers facing documents they must act on.
+- **Use:** upload a PDF or photo of a document; leave knowing what it says,
+  what matters, and what to do next.
+- **Tone:** calm, precise, editorial — a reading desk, not a dashboard.
+  Warm paper, ink type, one deep-green accent, highlighter-yellow evidence.
+- **M1 truthfulness rule:** mock/sample content is labelled everywhere; no
+  AI provider is connected and no file leaves the browser.
+
+Assumptions (inferred, not supplied): document types above, English-language
+UI, and the sample lease letter as the demo document.

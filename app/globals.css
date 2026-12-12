@@ -1,0 +1,87 @@
+/* hallmark · theme: custom paper-and-ink reading desk · genre: modern-minimal (operate) · signature: evidence highlights light up the exact line in the document */
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f3ec;
+  --color-sheet: #fffdf8;
+  --color-ink: #1c1e21;
+  --color-ink-soft: #454a52;
+  --color-line: #ddd6c7;
+  --color-accent: #0f5f56;
+  --color-accent-ink: #ffffff;
+  --color-highlight: #f5d76e;
+  --color-danger: #b3261e;
+  --color-danger-bg: #fdf0ee;
+  --color-mock-bg: #fdf6e0;
+  --color-mock-line: #e3cf8a;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-doc: Georgia, "Times New Roman", serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+body {
+  overflow-x: clip;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--color-highlight);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.press {
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: rise 320ms var(--ease-out) both;
+}
+.rise-1 { animation-delay: 40ms; }
+.rise-2 { animation-delay: 90ms; }
+.rise-3 { animation-delay: 140ms; }
+
+@keyframes shimmer {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+.shimmer {
+  animation: shimmer 900ms ease-in-out infinite alternate;
+}
+
+@keyframes highlight-pulse {
+  from { background-color: var(--color-highlight); }
+  to { background-color: transparent; }
+}
+.evidence-flash {
+  animation: highlight-pulse 1200ms var(--ease-out) 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise, .shimmer, .evidence-flash { animation: fade-only 160ms ease both; }
+  .press:active { transform: none; }
+}
+@keyframes fade-only {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
