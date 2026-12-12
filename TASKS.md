@@ -15,6 +15,18 @@
 - [x] Verification: unit tests (5/5), typecheck, production build, HTTP 200 smoke test,
       desktop + mobile screenshots of the empty state
 
+## Milestone 1.5 — Repository cleanup and final acceptance ✅
+
+- [x] Inspected both repos (outer: 0 commits/0 tracked; inner: clean, 2 commits)
+- [x] One canonical repo at `~/Projects/cleari`; M1 history preserved
+      (`c47254f` → `b4835d2` → M1.5 docs commit); backup bundle verified pre-move
+- [x] Redundant outer `.git` removed only after verification (nothing valuable)
+- [x] App runs from the canonical root (`npm test` 5/5, typecheck, build)
+- [x] Browser acceptance 15/15: valid 3-page PDF, valid PNG, invalid type,
+      oversized file, loading/success/error states, evidence navigation,
+      checklist, chat, desktop + mobile layouts
+- [x] GitHub: deferred by owner decision — no remote configured (see HANDOFF.md)
+
 ## Milestone 2 — Real AI analysis (next)
 
 - [ ] Choose AI/document-understanding provider; add secrets handling (`.env.local`, never committed)

@@ -4,7 +4,16 @@ An AI-powered document intelligence workspace: upload a PDF or a photo of a
 letter, contract or bill, and get a plain-language summary, key facts and
 deadlines, evidence references, next steps, and document-grounded chat.
 
-## Status: Milestone 1 — foundation and product experience
+## Status: Milestone 1.5 — repository consolidated, acceptance verified
+
+The canonical repository root is this directory (`~/Projects/cleari`), with
+the full M1 history preserved. There is no GitHub remote yet (deferred by
+choice — see `HANDOFF.md`). Final acceptance was verified in a real browser:
+valid multi-page PDF and image uploads, invalid/oversized rejection, loading
+and success states, evidence navigation, checklist, chat, and desktop +
+mobile layouts (15/15 checks), plus `npm test`, `typecheck`, and `build`.
+
+## Milestone 1 — foundation and product experience
 
 **No AI provider is connected yet.** The upload flow works in the browser
 (files are validated and previewed locally; nothing is sent to a server).
