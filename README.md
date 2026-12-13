@@ -25,7 +25,7 @@ stayed in the browser). Real server-side analysis arrived in M2.1 (above);
 the M1 sample workspace remains available and clearly labelled as mock.
 
 ## Run it
-
+Deployment link : https://cleari.vercel.app/#workspace
 ```bash
 npm install
 npm run dev     # http://localhost:3000
