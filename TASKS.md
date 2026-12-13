@@ -125,3 +125,23 @@ Classification (verified = actually exercised live, not merely compiled/stubbed)
       quote verification beyond preview lines (grounding coverage > tokens).
 - [x] Tests 29/29 (cache keys/fingerprints, thinking fallback + persistence,
       429 = 1 request, 5xx = 2, 400 = 1), typecheck clean, build succeeds.
+
+## Premium visual redesign (dark-first, no logic changes)
+
+- [x] Design tokens + dark/light themes (`app/globals.css`): midnight charcoal,
+      electric violet, coral, mint, amber, sky; semantic tokens for surfaces,
+      ink, status and tints. Light theme is separately tuned, not inverted.
+- [x] Persistent theme system: pre-paint script (`app/layout.tsx`) + header
+      toggle (`components/ThemeToggle.tsx`), localStorage, one-shot transition,
+      reduced-motion respected.
+- [x] Page shell/hero/sections rebuilt (`app/page.tsx`): sticky nav, asymmetric
+      editorial hero, CSS-only evidence vignette, workspace + how-it-works.
+- [x] Existing components restyled in place (`Workspace`, `UploadZone`,
+      `DocumentPreview`, `ChatPanel`): upload desk, summary, fact tiles,
+      deadline timeline, colour-coded claim groups, evidence library,
+      action map with progress, grounded chat. Logic untouched.
+- [x] Transparency kept: AI/mock callouts, status chips, verified chips only
+      when verification data exists (mock quotes no longer say "Verified").
+- [x] QA: 1440/820/390, dark+light, sample journey, evidence highlight, theme
+      persistence, no horizontal overflow, no console errors, reduced motion.
+- [x] Tests 34/34, typecheck clean, production build succeeds. Uncommitted.

@@ -173,3 +173,25 @@ Review found and fixed four gaps, each with regression tests (34/34):
 4. Fingerprint fallback (no `crypto.subtle`) is now a content hash
    (`fallbackFingerprint`), replacing name/size/mtime; analysis cache key
    extracted to `analysisCacheKey()` and unit-tested (language separation).
+
+## Premium visual redesign (uncommitted)
+
+- **Theme system:** semantic tokens in `app/globals.css` with separate dark
+  (default) and light palettes; `data-theme` set before paint by an inline
+  script in `app/layout.tsx`, toggled by `components/ThemeToggle.tsx`
+  (localStorage, 240ms cross-fade, reduced-motion opt-out). Contrast checked:
+  body/soft/dim text ≥4.5:1 in both themes; primary button text ≥4.5:1.
+- **UI:** `app/page.tsx` rebuilt around a sticky header, asymmetric hero with
+  a CSS-only document vignette, workspace section and how-it-works cards.
+  `Workspace`, `UploadZone`, `DocumentPreview`, `ChatPanel` restyled in place;
+  all data flow, caching, API calls, validation and grounding untouched
+  (business-logic block diff is helper-additions only).
+- **Trust details:** mock evidence no longer shows a "Verified" chip (only
+  real boolean verification does); sample meta no longer prints "0 B"; sticky
+  header uses an opaque canvas to avoid content ghosting.
+- **Verified in headless Chrome:** 1440 / 820 / 390 widths, dark + light,
+  sample analysis journey, evidence click highlights + scrolls, theme
+  persistence across reload, zero horizontal overflow, zero console errors,
+  reduced-motion drops animation to ~0. New `app/icon.svg` removes the 404.
+- **Checks:** 34/34 tests, typecheck clean, production build succeeds.
+  No live Gemini calls, no new dependencies, credentials untouched.

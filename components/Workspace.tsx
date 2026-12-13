@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import UploadZone from "./UploadZone";
 import DocumentPreview from "./DocumentPreview";
 import ChatPanel, { type GroundedReply } from "./ChatPanel";
@@ -36,6 +36,20 @@ const STATUS_LABEL: Record<string, string> = {
   not_in_document: "Not stated in the document",
 };
 
+const STATUS_CHIP: Record<string, string> = {
+  document_fact: "chip-fact",
+  interpretation: "chip-interpretation",
+  not_in_document: "chip-not",
+};
+
+const CATEGORY_TONES = [
+  { cat: "var(--sky)", tint: "var(--tint-sky)" },
+  { cat: "var(--violet)", tint: "var(--tint-violet)" },
+  { cat: "var(--mint)", tint: "var(--tint-mint)" },
+  { cat: "var(--coral)", tint: "var(--tint-coral)" },
+  { cat: "var(--amber)", tint: "var(--tint-amber)" },
+];
+
 function mockView(): ViewAnalysis {
   return { ...mockAnalysis, isReal: false, amounts: [], obligations: [], eligibility: [], consequences: [], warnings: [], extractedText: "" };
 }
@@ -63,6 +77,22 @@ type Phase = "empty" | "loading" | "done" | "error";
 type LoadedFile = { name: string; size: number; type: string; url: string | null; isSample: boolean };
 
 const loadingSteps = ["Reading the document layout…", "Picking out the key facts…", "Linking each fact to its evidence…"];
+
+function StatusChip({ status }: { status?: string }) {
+  if (!status || !STATUS_LABEL[status]) return null;
+  return <span className={`chip ${STATUS_CHIP[status] ?? "chip-neutral"}`}>{STATUS_LABEL[status]}</span>;
+}
+
+function EvidenceLink({ id, onSelect }: { id: string; onSelect: (id: string) => void }) {
+  return (
+    <button type="button" onClick={() => onSelect(id)} className="evidence-link">
+      Evidence
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M7 17 17 7M8 7h9v9" />
+      </svg>
+    </button>
+  );
+}
 
 export default function Workspace() {
   const [phase, setPhase] = useState<Phase>("empty");
@@ -199,84 +229,120 @@ export default function Workspace() {
     <div>
       {phase !== "done" && (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Analysis language">
-            <span className="text-sm font-medium text-[var(--color-ink-soft)]">Explain my document in:</span>
-            <button
-              type="button"
-              aria-pressed={language === "en"}
-              onClick={() => setLanguage("en")}
-              className={`press min-h-10 rounded-full px-4 text-sm font-semibold ${language === "en" ? "bg-[var(--color-ink)] text-white" : "border border-[var(--color-line)] bg-[var(--color-sheet)]"}`}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              aria-pressed={language === "hi"}
-              onClick={() => setLanguage("hi")}
-              className={`press min-h-10 rounded-full px-4 text-sm font-semibold ${language === "hi" ? "bg-[var(--color-ink)] text-white" : "border border-[var(--color-line)] bg-[var(--color-sheet)]"}`}
-            >
-              हिंदी (Hindi)
-            </button>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="panel-kicker">Explain my document in</span>
+              <div className="segmented" role="group" aria-label="Analysis language">
+                <button
+                  type="button"
+                  aria-pressed={language === "en"}
+                  onClick={() => setLanguage("en")}
+                  className="seg-btn"
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={language === "hi"}
+                  onClick={() => setLanguage("hi")}
+                  className="seg-btn"
+                >
+                  हिंदी · Hindi
+                </button>
+              </div>
+            </div>
+            <p className="text-xs text-[var(--ink-dim)]">Quotes always stay in the document&apos;s original words.</p>
           </div>
           <UploadZone onFile={handleFile} onSample={handleSample} busy={phase === "loading"} />
         </>
       )}
 
       {error && (
-        <div role="alert" className="rise mt-4 rounded-xl border border-[var(--color-danger)] bg-[var(--color-danger-bg)] px-5 py-4">
-          <p className="font-semibold text-[var(--color-danger)]">That file cannot be used</p>
-          <p className="mt-1 text-sm leading-relaxed">{error}</p>
-          <p className="mt-1 text-sm text-[var(--color-ink-soft)]">Choose a different PDF or image, or open the sample workspace instead.</p>
+        <div role="alert" className="callout callout-danger rise mt-4">
+          <p className="font-semibold">That file cannot be used</p>
+          <p className="mt-1">{error}</p>
+          <p className="mt-1 text-[var(--ink-soft)]">Choose a different PDF or image, or open the sample workspace instead.</p>
         </div>
       )}
 
       {phase === "loading" && (
-        <div aria-live="polite" className="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-6">
-          <p className="font-semibold">Analysing {file?.name}…</p>
-          <ul className="mt-3 space-y-2 text-sm text-[var(--color-ink-soft)]">
+        <div aria-live="polite" className="loading-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="panel-title">
+              <span className="mark" style={{ "--mark": "var(--violet)" } as CSSProperties} />
+              Analysing {file?.name}
+            </p>
+            <span className="chip chip-interpretation">Working</span>
+          </div>
+          <div className="loading-bar" />
+          <ul className="mt-4 space-y-2.5">
             {loadingSteps.map((step) => (
-              <li key={step} className={doneSteps.includes(step) ? "" : "shimmer"} aria-label={doneSteps.includes(step) ? `${step} done` : step}>
-                {doneSteps.includes(step) ? "Done — " : ""}{step}
+              <li
+                key={step}
+                className={`step ${doneSteps.includes(step) ? "done" : "shimmer"}`}
+                aria-label={doneSteps.includes(step) ? `${step} done` : step}
+              >
+                <span className="step-dot" aria-hidden="true" />
+                {step}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm">{file?.isSample ? "This is a simulated wait for the design preview. No analysis is running." : "Your document is being read on the server. This usually takes a few seconds."}</p>
+          <p className="mt-3.5 text-sm leading-relaxed text-[var(--ink-soft)]">
+            {file?.isSample
+              ? "This is a simulated wait for the design preview. No analysis is running."
+              : "Your document is being read on the server. This usually takes a few seconds."}
+          </p>
         </div>
       )}
 
       {phase === "done" && file && analysis && (
         <section aria-labelledby="workspace-heading" className="rise">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="workspace-heading" className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight sm:text-3xl">
+          <div className="result-head flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="eyebrow no-rule">
+                <span className="chip chip-fact">Analysis ready</span>
+              </p>
+              <h2 id="workspace-heading" className="result-title">
                 {analysis.documentTitle}
               </h2>
-              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
-                {analysis.isReal
-                  ? `${file.name} · ${formatBytes(file.size)} · AI analysis in ${language === "hi" ? "Hindi" : "English"}`
-                  : "Sample document · mock analysis"}
+              <p className="meta">
+                <span className="truncate">{file.name}</span>
+                {!file.isSample && (
+                  <>
+                    <span className="meta-dot" aria-hidden="true" />
+                    <span>{formatBytes(file.size)}</span>
+                  </>
+                )}
+                <span className="meta-dot" aria-hidden="true" />
+                <span className="chip chip-neutral">{language === "hi" ? "हिंदी · Hindi" : "English"}</span>
+                <span className={`chip ${analysis.isReal ? "chip-verified" : "chip-interpretation"}`}>
+                  {analysis.isReal ? "AI analysis" : "Mock analysis"}
+                </span>
               </p>
             </div>
-            <button type="button" onClick={reset} className="press min-h-11 rounded-full border border-[var(--color-ink)] px-5 text-sm font-semibold">
-              Start over with another file
+            <button type="button" onClick={reset} className="btn btn-ghost">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              New document
             </button>
           </div>
 
           {analysis.isReal ? (
-            <p role="note" className="mb-6 rounded-xl border border-[var(--color-accent)] bg-[var(--color-sheet)] px-5 py-3 text-sm leading-relaxed">
+            <p role="note" className="callout callout-ai mb-5">
               <strong>AI-generated analysis.</strong> Every fact links to a quoted line, and quotes are checked
               against the extracted document text on the server. Still verify important dates and amounts in your
               document. Free-tier AI may retain submissions for service improvement — avoid highly sensitive documents.
             </p>
           ) : (
-            <p role="note" className="mb-6 rounded-xl border border-[var(--color-mock-line)] bg-[var(--color-mock-bg)] px-5 py-3 text-sm leading-relaxed">
+            <p role="note" className="callout callout-mock mb-5">
               <strong>Mock data — not AI-generated.</strong> Everything in this workspace is sample content provided for demonstration.
             </p>
           )}
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <div className="rise rise-1">
-              <h3 className="mb-3 text-lg font-semibold">Document preview</h3>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.3fr)]">
+            <div className="rise rise-1 lg:sticky lg:top-24 lg:self-start">
               <DocumentPreview
                 previewLines={analysis.previewLines}
                 activeEvidence={activeEvidence}
@@ -285,53 +351,76 @@ export default function Workspace() {
                 isSample={file.isSample}
                 isRealAi={analysis.isReal}
               />
+              {analysis.isReal && (
+                <div className="panel panel-muted mt-3">
+                  <p className="panel-kicker">Reading the labels</p>
+                  <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[var(--ink-soft)]">
+                    <li className="flex flex-wrap items-center gap-2"><span className="chip chip-fact">Stated</span> directly quoted from your document.</li>
+                    <li className="flex flex-wrap items-center gap-2"><span className="chip chip-interpretation">Interpretation</span> inferred — check the wording.</li>
+                    <li className="flex flex-wrap items-center gap-2"><span className="chip chip-not">Not stated</span> the document does not say.</li>
+                  </ul>
+                </div>
+              )}
             </div>
 
-            <div className="space-y-6">
-              <section aria-labelledby="summary-heading" className="rise rise-1 rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-5 sm:p-6">
-                <h3 id="summary-heading" className="text-lg font-semibold">Summary in plain language</h3>
-                <p className="mt-2 max-w-[65ch] leading-relaxed">{analysis.summary}</p>
-                <p className="mt-3 text-xs text-[var(--color-ink-soft)]">{analysis.isReal ? "AI summary of your document. Facts below carry their source status." : "Sample summary — written for this preview, not generated from your file."}</p>
+            <div className="space-y-5">
+              <section aria-labelledby="summary-heading" className="panel summary-panel rise rise-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 id="summary-heading" className="panel-title">
+                    <span className="mark" style={{ "--mark": "var(--violet)" } as CSSProperties} />
+                    Summary in plain language
+                  </h3>
+                  <span className="panel-kicker">The short version</span>
+                </div>
+                <p className="summary-text">{analysis.summary}</p>
+                <p className="panel-foot">
+                  {analysis.isReal
+                    ? "AI summary of your document. Facts below carry their source status."
+                    : "Sample summary — written for this preview, not generated from your file."}
+                </p>
               </section>
 
-              <div className="grid gap-6 sm:grid-cols-2">
-                <section aria-labelledby="facts-heading" className="rise rise-2 rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-5">
-                  <h3 id="facts-heading" className="text-lg font-semibold">Key facts</h3>
-                  <dl className="mt-3 space-y-3">
-                    {analysis.facts.map((f) => (
-                      <div key={f.label}>
-                        <dt className="text-sm text-[var(--color-ink-soft)]">{f.label}{f.epistemicStatus ? ` · ${STATUS_LABEL[f.epistemicStatus] ?? f.epistemicStatus}` : ""}</dt>
-                        <dd className="text-[15px] font-medium">
-                          {f.value}{" "}
-                          {f.evidenceId && (
-                            <button type="button" onClick={() => setActiveEvidence(f.evidenceId!)} className="press rounded text-sm font-semibold text-[var(--color-accent)] underline underline-offset-4">
-                              Evidence
-                            </button>
-                          )}
-                        </dd>
-                      </div>
-                    ))}
-                    {analysis.facts.length === 0 && <p className="text-sm text-[var(--color-ink-soft)]">Not stated in the document.</p>}
-                  </dl>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <section aria-labelledby="facts-heading" className="panel rise rise-2">
+                  <h3 id="facts-heading" className="panel-title">
+                    <span className="mark" style={{ "--mark": "var(--sky)" } as CSSProperties} />
+                    Key facts
+                  </h3>
+                  {analysis.facts.length > 0 ? (
+                    <div className="fact-grid mt-3.5">
+                      {analysis.facts.map((f) => (
+                        <div key={f.label} className="fact-tile">
+                          <p className="fact-label">{f.label}</p>
+                          <p className="fact-value">{f.value}</p>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <StatusChip status={f.epistemicStatus} />
+                            {f.evidenceId && <EvidenceLink id={f.evidenceId} onSelect={setActiveEvidence} />}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm text-[var(--ink-soft)]">Not stated in the document.</p>
+                  )}
                 </section>
 
-                <section aria-labelledby="deadlines-heading" className="rise rise-2 rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-5">
-                  <h3 id="deadlines-heading" className="text-lg font-semibold">Key deadlines</h3>
-                  <ul className="mt-3 space-y-3">
+                <section aria-labelledby="deadlines-heading" className="panel rise rise-2">
+                  <h3 id="deadlines-heading" className="panel-title">
+                    <span className="mark" style={{ "--mark": "var(--coral)" } as CSSProperties} />
+                    Key deadlines
+                  </h3>
+                  <ul className="mt-4 space-y-0">
                     {analysis.deadlines.map((d) => (
-                      <li key={d.label}>
-                        <p className="text-[15px] font-medium">{d.label}{d.epistemicStatus ? ` · ${STATUS_LABEL[d.epistemicStatus] ?? d.epistemicStatus}` : ""}</p>
-                        <p className="text-sm text-[var(--color-ink-soft)]">
-                          {d.date}{" "}
-                          {d.evidenceId && (
-                            <button type="button" onClick={() => setActiveEvidence(d.evidenceId!)} className="press rounded text-sm font-semibold text-[var(--color-accent)] underline underline-offset-4">
-                              Evidence
-                            </button>
-                          )}
+                      <li key={d.label} className="deadline-item">
+                        <p className="deadline-label">{d.label}</p>
+                        <p className="deadline-date">
+                          <span className="font-semibold text-[var(--ink)]">{d.date}</span>
+                          {d.evidenceId && <EvidenceLink id={d.evidenceId} onSelect={setActiveEvidence} />}
                         </p>
+                        {d.epistemicStatus && <div className="mt-1.5"><StatusChip status={d.epistemicStatus} /></div>}
                       </li>
                     ))}
-                    {analysis.deadlines.length === 0 && <li className="text-sm text-[var(--color-ink-soft)]">Not stated in the document.</li>}
+                    {analysis.deadlines.length === 0 && <li className="text-sm text-[var(--ink-soft)]">Not stated in the document.</li>}
                   </ul>
                 </section>
               </div>
@@ -346,47 +435,62 @@ export default function Workspace() {
                 ] as [string, ViewFact[]][]
               )
                 .filter(([, items]) => items.length > 0)
-                .map(([title, items]) => (
-                  <section key={title} aria-label={title} className="rise rise-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-5 sm:p-6">
-                    <h3 className="text-lg font-semibold">{title}</h3>
-                    <ul className="mt-3 space-y-3">
-                      {items.map((item) => (
-                        <li key={item.label + item.value}>
-                          <p className="text-[15px] font-medium">
-                            {item.label}: {item.value}{" "}
-                            {item.evidenceId && (
-                              <button type="button" onClick={() => setActiveEvidence(item.evidenceId!)} className="press rounded text-sm font-semibold text-[var(--color-accent)] underline underline-offset-4">
-                                Evidence
-                              </button>
-                            )}
-                          </p>
-                          {item.epistemicStatus && <p className="text-sm text-[var(--color-ink-soft)]">{STATUS_LABEL[item.epistemicStatus] ?? item.epistemicStatus}</p>}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
+                .map(([title, items], i) => {
+                  const tone = CATEGORY_TONES[i % CATEGORY_TONES.length];
+                  return (
+                    <section
+                      key={title}
+                      aria-label={title}
+                      className="panel category-panel rise rise-3"
+                      style={{ "--cat": tone.cat, "--cat-tint": tone.tint } as CSSProperties}
+                    >
+                      <h3 className="panel-title">
+                        <span className="mark" style={{ "--mark": tone.cat } as CSSProperties} />
+                        {title}
+                      </h3>
+                      <ul className="mt-3 space-y-2.5">
+                        {items.map((item) => (
+                          <li key={item.label + item.value} className="border-b border-[var(--line)] pb-2.5 last:border-0 last:pb-0">
+                            <div className="category-row">
+                              <span className="term">{item.label}</span>
+                              <span className="val">{item.value}</span>
+                              {item.evidenceId && <EvidenceLink id={item.evidenceId} onSelect={setActiveEvidence} />}
+                            </div>
+                            {item.epistemicStatus && <div className="mt-1.5"><StatusChip status={item.epistemicStatus} /></div>}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  );
+                })}
 
-              <section aria-labelledby="evidence-heading" className="rise rise-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-5 sm:p-6">
-                <h3 id="evidence-heading" className="text-lg font-semibold">Evidence references</h3>
-                <p className="mt-1 text-sm text-[var(--color-ink-soft)]">Select a reference to highlight the matching line in the document.</p>
-                <ul className="mt-4 space-y-2">
+              <section aria-labelledby="evidence-heading" className="panel rise rise-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 id="evidence-heading" className="panel-title">
+                    <span className="mark" style={{ "--mark": "var(--violet)" } as CSSProperties} />
+                    Evidence references
+                  </h3>
+                  <span className="chip chip-neutral">{analysis.evidence.length} quotes</span>
+                </div>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-soft)]">
+                  Select a reference to highlight the matching line in the document.
+                </p>
+                <ul className="mt-3.5 space-y-2">
                   {analysis.evidence.map((e) => (
                     <li key={e.id}>
                       <button
                         type="button"
                         onClick={() => setActiveEvidence(e.id)}
                         aria-pressed={activeEvidence === e.id}
-                        className={`press w-full rounded-xl border px-4 py-3 text-left ${
-                          activeEvidence === e.id
-                            ? "border-[var(--color-accent)] bg-[var(--color-mock-bg)]"
-                            : "border-[var(--color-line)] hover:border-[var(--color-accent)]"
-                        }`}
+                        className="evidence-item"
                       >
-                        <span className="block text-sm font-semibold">
-                          {e.label} <span className="font-normal text-[var(--color-ink-soft)]">· {e.location}{e.verified === false ? " · quote not found in extracted text" : ""}</span>
+                        <span className="evidence-head">
+                          <span>{e.label}</span>
+                          <span className="chip chip-neutral">{e.location}</span>
+                          {e.verified === true && <span className="chip chip-verified">Verified</span>}
+                          {e.verified === false && <span className="chip chip-unverified">Quote not found</span>}
                         </span>
-                        <span className="mt-0.5 block font-[family-name:var(--font-doc)] text-sm italic leading-relaxed">{e.quote}</span>
+                        <span className="evidence-quote">{e.quote}</span>
                       </button>
                     </li>
                   ))}
@@ -394,6 +498,7 @@ export default function Workspace() {
               </section>
 
               <NextSteps steps={analysis.nextSteps} onSelectEvidence={setActiveEvidence} evidenceById={evidenceById} />
+
               <div className="rise rise-3">
                 {analysis.isReal ? (
                   <ChatPanel
@@ -453,31 +558,44 @@ function NextSteps({
 }) {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const doneCount = steps.filter((s) => checked[s.id]).length;
+  const pct = steps.length > 0 ? Math.round((doneCount / steps.length) * 100) : 0;
 
   return (
-    <section aria-labelledby="next-steps-heading" className="rise rise-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-5 sm:p-6">
-      <h3 id="next-steps-heading" className="text-lg font-semibold">Next steps</h3>
-      <p className="mt-1 text-sm text-[var(--color-ink-soft)]" aria-live="polite">
-        {doneCount} of {steps.length} done. Ticking these only affects this preview.
+    <section aria-labelledby="next-steps-heading" className="panel rise rise-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="next-steps-heading" className="panel-title">
+          <span className="mark" style={{ "--mark": "var(--mint)" } as CSSProperties} />
+          Next steps · action map
+        </h3>
+        <span className="chip chip-fact">{doneCount} of {steps.length} done</span>
+      </div>
+      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-soft)]" aria-live="polite">
+        Ticking these only affects this preview — nothing is saved or sent anywhere.
       </p>
-      <ul className="mt-4 space-y-3">
+      <div className="progress mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Next steps completed">
+        <div className="progress-fill" style={{ width: `${pct}%` }} />
+      </div>
+      <ul className="mt-3 space-y-0.5">
         {steps.map((step) => (
-          <li key={step.id} className="flex items-start gap-3">
+          <li key={step.id} className="check-row">
             <input
               id={`step-${step.id}`}
               type="checkbox"
               checked={Boolean(checked[step.id])}
               onChange={() => setChecked((c) => ({ ...c, [step.id]: !c[step.id] }))}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[#0f5f56]"
+              className="check-box"
             />
-            <label htmlFor={`step-${step.id}`} className={`flex-1 leading-relaxed ${checked[step.id] ? "text-[var(--color-ink-soft)] line-through" : ""}`}>
+            <label
+              htmlFor={`step-${step.id}`}
+              className={`flex-1 cursor-pointer text-sm leading-relaxed ${checked[step.id] ? "text-[var(--ink-soft)] line-through decoration-[var(--line-strong)]" : "text-[var(--ink)]"}`}
+            >
               {step.text}
             </label>
             {step.evidenceId && (
               <button
                 type="button"
                 onClick={() => onSelectEvidence(step.evidenceId!)}
-                className="press shrink-0 rounded text-sm font-semibold text-[var(--color-accent)] underline underline-offset-4"
+                className="evidence-link shrink-0 pt-0.5"
                 aria-label={`Show evidence for: ${step.text}`}
               >
                 {evidenceById.get(step.evidenceId)?.label ?? "Evidence"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { mockChatReply, type EvidenceRef } from "@/lib/mock-analysis";
 
 export type GroundedReply = {
@@ -21,6 +21,12 @@ const STATUS_LABEL: Record<string, string> = {
   document_fact: "Stated in the document",
   interpretation: "Interpretation",
   not_in_document: "Not stated in the document",
+};
+
+const statusChip: Record<string, string> = {
+  document_fact: "chip-fact",
+  interpretation: "chip-interpretation",
+  not_in_document: "chip-not",
 };
 
 const mockSuggestions = ["When do I need to reply?", "What will the rent be?", "What happens to my deposit?"];
@@ -79,59 +85,56 @@ export default function ChatPanel({ evidence, onSelectEvidence, grounded }: Prop
   }
 
   return (
-    <section aria-labelledby="chat-heading" className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-sheet)] p-5 sm:p-6">
-      <h3 id="chat-heading" className="text-lg font-semibold">Ask about this document</h3>
-      <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+    <section aria-labelledby="chat-heading" className="chat-panel">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="panel-kicker">Grounded chat</p>
+        <span className="chip chip-neutral">{grounded ? "Answers from this document" : "Canned sample"}</span>
+      </div>
+      <h3 id="chat-heading" className="panel-title mt-2">
+        <span className="mark" style={{ "--mark": "var(--sky)" } as CSSProperties} />
+        Ask about this document
+      </h3>
+      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-soft)]">
         {grounded
           ? "Answers use only your document and cite quoted evidence with page numbers. Unsupported information is reported as not stated in the document."
           : "Mock chat with canned answers about the sample letter. Not AI-generated, and not grounded in your file yet."}
       </p>
 
-      <div aria-live="polite" aria-label="Chat transcript" className="mt-4 max-h-72 space-y-3 overflow-y-auto pr-1">
+      <div aria-live="polite" aria-label="Chat transcript" className="chat-log">
         {messages.map((m, i) => (
-          <div key={i} className={m.role === "user" ? "text-right" : ""}>
-            <p className={`inline-block max-w-[92%] rounded-2xl px-4 py-2.5 text-left text-sm leading-relaxed ${
-              m.role === "user" ? "bg-[var(--color-accent)] text-white" : "bg-[var(--color-paper)]"
-            }`}>
-              {m.text}
-            </p>
+          <div key={i} className={`chat-msg ${m.role === "user" ? "user" : "assistant"}`}>
+            <p className="chat-bubble">{m.text}</p>
             {m.epistemicStatus && STATUS_LABEL[m.epistemicStatus] && (
-              <p className="mt-1 text-xs font-medium text-[var(--color-ink-soft)]">{STATUS_LABEL[m.epistemicStatus]}</p>
+              <p className="chat-meta">
+                <span className={`chip ${statusChip[m.epistemicStatus] ?? "chip-neutral"}`}>
+                  {STATUS_LABEL[m.epistemicStatus]}
+                </span>
+              </p>
             )}
             {m.evidenceIds && m.evidenceIds.length > 0 && (
-              <div className="mt-1 flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {m.evidenceIds.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onSelectEvidence(id)}
-                    className="press rounded-full border border-[var(--color-mock-line)] bg-[var(--color-mock-bg)] px-3 py-1 text-xs font-medium"
-                  >
-                    Evidence: {evidence.find((e) => e.id === id)?.label ?? id} — show in document
+                  <button key={id} type="button" onClick={() => onSelectEvidence(id)} className="chat-evidence">
+                    {evidence.find((e) => e.id === id)?.label ?? id} — show in document
                   </button>
                 ))}
               </div>
             )}
           </div>
         ))}
-        {thinking && <p className="shimmer text-sm text-[var(--color-ink-soft)]">{grounded ? "Checking your document…" : "Mock reply is being prepared…"}</p>}
+        {thinking && <p className="shimmer chat-meta">{grounded ? "Checking your document…" : "Mock reply is being prepared…"}</p>}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="suggestions">
         {suggestions.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => ask(s)}
-            className="press min-h-9 rounded-full border border-[var(--color-line)] px-3 text-sm hover:border-[var(--color-accent)]"
-          >
+          <button key={s} type="button" onClick={() => ask(s)} className="suggestion">
             {s}
           </button>
         ))}
       </div>
 
       <form
-        className="mt-4 flex gap-2"
+        className="chat-form"
         onSubmit={(e) => { e.preventDefault(); ask(draft); }}
       >
         <label htmlFor="chat-input" className="sr-only">Ask a question about the document</label>
@@ -140,9 +143,9 @@ export default function ChatPanel({ evidence, onSelectEvidence, grounded }: Prop
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Ask about rent, deadlines, deposit…"
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-[var(--color-line)] bg-white px-4 text-sm placeholder:text-[var(--color-ink-soft)]"
+          className="chat-input"
         />
-        <button type="submit" disabled={thinking || !draft.trim()} className="press min-h-11 rounded-full bg-[var(--color-ink)] px-5 text-sm font-semibold text-white disabled:opacity-40">
+        <button type="submit" disabled={thinking || !draft.trim()} className="btn btn-primary btn-mini">
           Ask
         </button>
       </form>
