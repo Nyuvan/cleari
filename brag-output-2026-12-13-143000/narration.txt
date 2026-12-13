@@ -1,0 +1,23 @@
+You get a lease renewal. You have to act. But nobody reads these properly.
+
+CLEARI turns one upload into a summary, the facts that matter, and a checklist — each claim tied to the exact line it came from. English or Hindi. PDF or photo. Ten megabytes max.
+
+File goes to our server. Gemini analyses it. But we don't trust the model — we verify it. Three layers: API schema, Zod validation, then deterministic quote checking against the model's own transcript. Unverified facts get demoted.
+
+Summary. Key facts. Deadlines. Amounts. Obligations. Every claim carries a status: Stated in the document, Interpretation, or Not stated.
+
+Watch: Evidence. The quoted line flashes in the preview, page number shown. The Verified chip means our normalised substring check passed against the extracted text. No hallucinated citations.
+
+Every quote in one place. Click any — same highlight, same scroll. Page numbers are 1-based from the model; we check they're at least 1.
+
+Deadlines extracted with status chips. Action Map — tick steps, progress bar updates. Nothing is saved or sent anywhere — this is local preview state only.
+
+Here's why it doesn't hallucinate. Layer 1: Gemini responseSchema forces JSON shape. Layer 2: Zod re-validates server-side — schema-invalid means safe error. Layer 3: verifyQuotePresence — case-folded, punctuation-stripped substring match against the model's transcript. No verified evidence? document_fact gets demoted to interpretation. Absent info? The model must return not_in_document — it cannot omit it.
+
+Chat is stateless: we send the extracted text plus known evidence, not the file. Answer cites quotes, reuses evidence IDs, status chip shows certainty. Ask something absent…
+
+Parking fee? Not in the document. Coral chip = Not stated. We'd rather say not stated than invent a number. Same grounding pipeline as analysis.
+
+Provider rate-limited? Sample workspace — fully local, clearly labelled mock. Canned chat, evidence highlight, checklist — works offline. Your demo never dies.
+
+Dark-first, light equally tuned. Hindi wired — quota-gated today. Free-tier notice: Google may retain submissions. No database, no auth, no persistence. CLEARI: evidence-first, honest about uncertainty.

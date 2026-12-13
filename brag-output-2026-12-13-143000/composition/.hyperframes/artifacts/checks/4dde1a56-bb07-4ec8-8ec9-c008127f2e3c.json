@@ -1,0 +1,790 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": true,
+  "lint": {
+    "ok": false,
+    "errorCount": 5,
+    "warningCount": 39,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "root_missing_composition_id",
+        "severity": "error",
+        "message": "Root composition is missing `data-composition-id`.",
+        "selector": "#music",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable `data-composition-id` to the entry composition wrapper."
+      },
+      {
+        "code": "root_missing_dimensions",
+        "severity": "error",
+        "message": "Root composition is missing `data-width` or `data-height`.",
+        "selector": "#music",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Set numeric `data-width` and `data-height` on the entry composition root."
+      },
+      {
+        "code": "missing_timeline_registry",
+        "severity": "error",
+        "message": "Missing `window.__timelines` registration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Register each composition timeline on `window.__timelines[compositionId]`."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.8s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".scene.active",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.1s ease, transform 0.3s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".hook-word",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: transform 0.8s var(--ease-out), opacity 0.6s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".brand-mark-large",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".hero-title",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.8s var(--ease-out) 0.3s, transform 0.8s var(--ease-out) 0.3s` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".hero-subtitle",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: border-color 0.3s ease, background-color 0.3s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".upload-zone-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: transform 0.15s var(--ease-out), background-color 0.16s ease, border-color 0.16s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".btn-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".loading-card-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: width 0.8s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".loading-bar-fill",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out), color 0.3s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".step-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".step-dot-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".result-desk",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".preview-line-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".fact-tile-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: color 0.2s ease, background-color 0.2s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".evidence-link-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".evidence-item-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: width 0.6s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".progress-fill-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: background-color 0.2s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".check-row-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".check-box-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: color 0.2s ease, text-decoration 0.2s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".check-label-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".arch-layer",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.4s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".arch-layer::before",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".status-chips-demo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out)` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".limitation-card",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: transform 1s var(--ease-out), opacity 0.8s ease` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".brand-mark-final",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "css_transition_used",
+        "severity": "warning",
+        "message": "CSS declaration `transition: opacity 0.8s var(--ease-out) 0.5s, transform 0.8s var(--ease-out) 0.5s` runs on the browser clock and cannot be seeked deterministically across render workers.",
+        "selector": ".tagline-final",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep the class or attribute swap for state; put the visual change on the paused GSAP timeline."
+      },
+      {
+        "code": "imperative_media_control",
+        "severity": "error",
+        "message": "Inline <script> imperatively controls managed media via play(). HyperFrames must own media play/pause/seek to keep preview, timeline, and renders deterministic.",
+        "selector": "#music",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Remove imperative media play/pause/currentTime/muted control. Express timing with data-start/data-duration and media offsets like data-media-start or data-playback-start instead."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 726 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 9 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene1\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene2\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene3\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene3",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene4\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene4",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene5\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene5",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene6\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene6",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene7\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene7",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene8\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene8",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "timed_element_missing_clip_class",
+        "severity": "warning",
+        "message": "<section id=\"scene9\"> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.",
+        "selector": "#scene9",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip."
+      },
+      {
+        "code": "negative_z_index",
+        "severity": "warning",
+        "message": "`z-index: -1` paints the element behind its nearest stacking context's own content. With no stacking-context ancestor that context is the composition root itself, so an opaque background there hides it entirely: in the DOM, laid out, and absent from the picture. A transparent root leaves it visible. Siblings at `z-index: 0` or above are unaffected.",
+        "selector": "body::before",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Give the element's parent a stacking context - `isolation: isolate` is the cheapest, and `transform`, `filter`, `opacity` below 1, `contain: paint` and `will-change` all work too. The negative-z child then paints above that parent's background and renders normally. Or express paint order through DOM order - an earlier sibling paints behind a later one - and raise the elements that should sit in front rather than lowering this one."
+      },
+      {
+        "code": "requestanimationframe_in_composition",
+        "severity": "error",
+        "message": "`requestAnimationFrame` runs on wall-clock time, not the GSAP timeline. It will not sync with frame capture and may cause flickering or missed frames during rendering.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Use GSAP tweens or onUpdate callbacks instead of requestAnimationFrame for animation logic."
+      },
+      {
+        "code": "timer_in_composition",
+        "severity": "warning",
+        "message": "`setTimeout`/`setInterval` run on wall-clock time, not the GSAP timeline, so a callback fires at an unpredictable frame in a render, or not at all.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ny/Projects/cleari/brag-output-2026-12-13-143000/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Put timed changes on the GSAP timeline (`tl.call(fn, null, t)`, `tl.set`, tweens). A timer is only safe for load-time setup that finishes before the timeline is built."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 0,
+    "samples": [],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": false,
+      "reason": "the check stopped before looking for faces under text"
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [],
+    "checked": 0,
+    "passed": 0
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "step": 0,
+    "samples": 0
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

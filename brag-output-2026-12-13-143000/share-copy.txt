@@ -1,0 +1,3 @@
+Introducing CLEARI: upload a lease, a letter or a bill and get a plain-language summary, the facts that matter, and a checklist — every claim tied to the exact line it came from, with "stated / interpretation / not stated" on each one.
+
+Built with Next.js and Gemini, with a response schema, Zod re-validation and deterministic quote checks between the model and your screen.
