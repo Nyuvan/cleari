@@ -142,3 +142,34 @@ in browser), then the single measured `thinkingLevel: "low"` A/B above.
   chat live verification and the single measured `thinkingLevel:"low"` A/B in
   `lib/ai/gemini.ts`. Until then, P0-3 (stale copy + runbook) is the only
   unblocked implementation item.
+
+## Performance pass (post-quota-fix, stub-verified, no live calls)
+
+- **Thinking:** both Gemini requests now send `thinkingConfig:{thinkingLevel:"low"}`.
+  If the API rejects it (400), `callGeminiJson` retries once without it and a
+  module flag (`thinkingUnsupported`) keeps it off process-wide. Schema/Zod/
+  grounding paths unchanged and stub-proven. **Latency gain estimated only**
+  (default thinking was the suspected ~40 s driver on an ~800-token reply);
+  measure live after quota reset before claiming a number.
+- **Session reuse:** `lib/file-cache.ts` (SHA-256 fingerprint, chat cache key)
+  + `Workspace.tsx` caches: identical re-uploads (same content+language) and
+  repeated chat questions (same doc+language) make **zero** provider calls.
+  Chat cache clears when the document fingerprint changes; nothing persists
+  beyond the page session. Verified by unit tests + typecheck/build; the
+  Workspace wiring itself was not click-tested live in this pass.
+- Tests 29/29, typecheck clean, build succeeds. Uncommitted.
+
+## Cache + thinking-fallback review fixes (post-performance-pass, uncommitted)
+
+Review found and fixed four gaps, each with regression tests (34/34):
+1. Thinking fallback fired on *any* 400 and permanently disabled thinking
+   process-wide. Now requires the provider message to mention "thinking";
+   unrelated 400s propagate in 1 request (tested). Fallback remains at most
+   one attempt (tested: thinking-400 on the fallback too → propagates, 2 calls).
+2. `beginLoading()` now clears any pending completion timer, so a stale
+   timer from a previous load can never complete into the next document.
+3. Chat-returned evidence is now merged into the cached analysis as well as
+   the live view, so post-reset cache hits retain chips/highlights.
+4. Fingerprint fallback (no `crypto.subtle`) is now a content hash
+   (`fallbackFingerprint`), replacing name/size/mtime; analysis cache key
+   extracted to `analysisCacheKey()` and unit-tested (language separation).

@@ -66,16 +66,21 @@ test("grounding: unsupported question stays not_in_document with no verified evi
 });
 
 test("adapter: grounded answer returns verified evidence (stubbed provider)", async () => {
-  const s = stubFetch(async () => geminiJson({
-    answer: "The rent is £100 per month.",
-    epistemicStatus: "document_fact",
-    evidence: [KNOWN[0]],
-  }));
+  let sawThinking = false;
+  const s = stubFetch(async (_n, _url, init) => {
+    sawThinking = JSON.parse(init.body).generationConfig?.thinkingConfig?.thinkingLevel === "low";
+    return geminiJson({
+      answer: "The rent is £100 per month.",
+      epistemicStatus: "document_fact",
+      evidence: [KNOWN[0]],
+    });
+  });
   try {
     const out = await new GeminiAdapter("gemini-3.8-flash").answerQuestion(chatOpts);
     assert.equal(out.epistemicStatus, "document_fact");
     assert.equal(out.evidence[0].verified, true);
     assert.equal(out.evidence[0].page, 1);
+    assert.equal(sawThinking, true); // chat requests also send thinkingLevel:"low"
   } finally { s.restore(); }
 });
 
@@ -130,5 +135,19 @@ test("adapter: malformed provider JSON -> SCHEMA_MISMATCH without retry (stubbed
       (e) => e instanceof AiAdapterError && e.type === "SCHEMA_MISMATCH"
     );
     assert.equal(s.calls(), 1);
+  } finally { s.restore(); }
+});
+
+test("adapter: thinking 400 on fallback too -> propagates after at most one fallback (2 requests)", async () => {
+  const s = stubFetch(async () => ({
+    ok: false, status: 400,
+    json: async () => ({ error: { message: "thinkingConfig.thinkingLevel is not supported" } }),
+  }));
+  try {
+    await assert.rejects(
+      new GeminiAdapter("gemini-3.8-flash").answerQuestion(chatOpts),
+      (e) => e instanceof AiAdapterError && e.type === "UNSUPPORTED_MEDIA"
+    );
+    assert.equal(s.calls(), 2); // initial (with thinking) + one fallback (without), never a third
   } finally { s.restore(); }
 });

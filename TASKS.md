@@ -109,3 +109,19 @@ Classification (verified = actually exercised live, not merely compiled/stubbed)
 - [ ] History/accounts/export/multi-document (L; deferred by design in M2.1).
 - [ ] Paid-Tier privacy upgrade (owner decision/cost; removes free-tier notice).
 - [ ] Streaming/progressive analysis results for perceived latency (M–L).
+
+## Performance pass (post-quota-fix, no live API calls)
+
+- [x] `thinkingConfig: {thinkingLevel:"low"}` on analyze + chat
+      (`lib/ai/gemini.ts`); one-time 400 fallback strips it process-wide, so a
+      rejected setting costs at most one extra call, never a hard failure.
+      Latency benefit is **estimated, not measured** (quota still exhausted).
+- [x] Session reuse (`lib/file-cache.ts`, `components/Workspace.tsx`):
+      SHA-256 file fingerprint + language cache — re-uploading identical file
+      content skips the Gemini analysis entirely; repeated chat questions
+      (same doc/language, normalized) return the cached answer. Caches are
+      session-lifetime only, cleared for chat when the document changes.
+- [x] Left `extractedFullText` in the output schema: it is load-bearing for
+      quote verification beyond preview lines (grounding coverage > tokens).
+- [x] Tests 29/29 (cache keys/fingerprints, thinking fallback + persistence,
+      429 = 1 request, 5xx = 2, 400 = 1), typecheck clean, build succeeds.

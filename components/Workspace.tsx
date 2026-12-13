@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import UploadZone from "./UploadZone";
 import DocumentPreview from "./DocumentPreview";
-import ChatPanel from "./ChatPanel";
+import ChatPanel, { type GroundedReply } from "./ChatPanel";
+import { analysisCacheKey, chatCacheKey, fallbackFingerprint, fileFingerprint, mergeEvidenceById } from "@/lib/file-cache";
 import { mockAnalysis } from "@/lib/mock-analysis";
 import { formatBytes, validateFile } from "@/lib/validate";
 import type { AnalysisResult } from "@/lib/ai/schema";
@@ -73,6 +74,11 @@ export default function Workspace() {
   const [language, setLanguage] = useState<"en" | "hi">("en");
   const timer = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // Session-only reuse (survives reset(), dies with the page): identical file
+  // content + language reuses the analysis; chat answers are keyed by document.
+  const analysisCacheRef = useRef(new Map<string, ViewAnalysis>());
+  const docKeyRef = useRef("");
+  const chatCacheRef = useRef(new Map<string, GroundedReply>());
 
   // Revoke the previous object URL when the file changes or on unmount.
   // (Do not clear the analysis timer here — that would cancel the pending
@@ -86,6 +92,8 @@ export default function Workspace() {
   }, []);
 
   function beginLoading(loaded: LoadedFile) {
+    // A new load supersedes any pending completion timer from the previous one.
+    if (timer.current) window.clearTimeout(timer.current);
     setFile(loaded);
     setError(null);
     setActiveEvidence(null);
@@ -108,8 +116,23 @@ export default function Workspace() {
   }
 
   // Real path: upload to the server pipeline (credentials never reach the browser).
-  async function startRealAnalysis(loaded: LoadedFile, candidate: File) {
+  async function startRealAnalysis(loaded: LoadedFile, candidate: File, docKey: string) {
+    if (docKeyRef.current !== docKey) {
+      docKeyRef.current = docKey;
+      chatCacheRef.current.clear();
+    }
+    const cacheKey = analysisCacheKey(docKey, language);
+    const cached = analysisCacheRef.current.get(cacheKey);
     beginLoading(loaded);
+    if (cached) {
+      // Identical file + language already analysed this session: reuse, no API call.
+      timer.current = window.setTimeout(() => {
+        setDoneSteps(loadingSteps);
+        setAnalysis(cached);
+        setPhase("done");
+      }, 600);
+      return;
+    }
     const controller = new AbortController();
     abortRef.current = controller;
     try {
@@ -121,8 +144,10 @@ export default function Workspace() {
       if (!res.ok) {
         throw new Error(data.error || "Analysis failed. Please try again.");
       }
+      const view = realView(data as AnalysisResult);
+      analysisCacheRef.current.set(cacheKey, view);
       setDoneSteps(loadingSteps);
-      setAnalysis(realView(data as AnalysisResult));
+      setAnalysis(view);
       setPhase("done");
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") return; // reset() aborted
@@ -131,13 +156,16 @@ export default function Workspace() {
     }
   }
 
-  function handleFile(candidate: File) {
+  async function handleFile(candidate: File) {
     const result = validateFile(candidate);
     if (!result.ok) {
       setError(result.message);
       setPhase("error");
       return;
     }
+    const docKey = await fileFingerprint(candidate).catch(async () =>
+      fallbackFingerprint(await candidate.arrayBuffer())
+    );
     void startRealAnalysis(
       {
         name: candidate.name,
@@ -146,7 +174,8 @@ export default function Workspace() {
         url: URL.createObjectURL(candidate),
         isSample: false,
       },
-      candidate
+      candidate,
+      docKey
     );
   }
 
@@ -370,7 +399,10 @@ export default function Workspace() {
                   <ChatPanel
                     evidence={analysis.evidence}
                     onSelectEvidence={setActiveEvidence}
-                    grounded={async (question) => {
+                    grounded={async (question): Promise<GroundedReply> => {
+                      const cacheKey = chatCacheKey(docKeyRef.current, question, language);
+                      const hit = chatCacheRef.current.get(cacheKey);
+                      if (hit) return hit; // same question this session: no API call
                       const res = await fetch("/api/chat", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -386,12 +418,15 @@ export default function Workspace() {
                       // Merge any newly returned evidence so chips can highlight it.
                       const returned = (data.evidence ?? []) as ViewAnalysis["evidence"];
                       if (returned.length > 0) {
-                        setAnalysis((prev) =>
-                          prev
-                            ? { ...prev, evidence: [...prev.evidence.filter((e) => !returned.some((r) => r.id === e.id)), ...returned] }
-                            : prev
-                        );
+                        const merged = mergeEvidenceById(analysis.evidence, returned);
+                        setAnalysis((prev) => (prev ? { ...prev, evidence: mergeEvidenceById(prev.evidence, returned) } : prev));
+                        // Keep the cached analysis in sync so a post-reset cache hit
+                        // still resolves these evidence chips/highlights.
+                        const entryKey = analysisCacheKey(docKeyRef.current, language);
+                        const entry = analysisCacheRef.current.get(entryKey);
+                        if (entry) analysisCacheRef.current.set(entryKey, { ...entry, evidence: merged });
                       }
+                      chatCacheRef.current.set(cacheKey, data as GroundedReply);
                       return data;
                     }}
                   />

@@ -138,6 +138,49 @@ test("adapter: retryable 5xx -> exactly two provider requests (one retry)", asyn
   } finally { s.restore(); }
 });
 
+// Must run before the thinking-fallback test below: the fallback flag is
+// process-wide, and this proves an unrelated 400 neither falls back nor sets it.
+test("adapter: unrelated 400 (no thinking mention) -> 1 request, no fallback, thinking stays enabled", async () => {
+  const bodies = [];
+  const s = stubFetch(async (_n, _url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return { ok: false, status: 400, json: async () => ({ error: { message: "bad media type: unsupported mime" } }) };
+  });
+  try {
+    const adapter = new GeminiAdapter("gemini-3.8-flash");
+    await assert.rejects(adapter.analyzeDocument(opts), (e) => e instanceof AiAdapterError && e.type === "UNSUPPORTED_MEDIA");
+    assert.equal(s.calls(), 1);
+    assert.equal(bodies[0].generationConfig.thinkingConfig.thinkingLevel, "low");
+  } finally { s.restore(); }
+});
+
+test("adapter: thinkingConfig 400 -> fallback without it succeeds, then stays disabled", async () => {
+  const bodies = [];
+  const s = stubFetch(async (_n, _url, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push(body);
+    if (body.generationConfig?.thinkingConfig) {
+      return { ok: false, status: 400, json: async () => ({ error: { message: "thinkingConfig is not supported" } }) };
+    }
+    return geminiJson(validAnalysis);
+  });
+  try {
+    const adapter = new GeminiAdapter("gemini-3.8-flash");
+    const out = await adapter.analyzeDocument(opts);
+    assert.equal(out.isRealAi, true);
+    assert.equal(s.calls(), 2); // rejected-with-thinking, then fallback without it
+    assert.equal(bodies[0].generationConfig.thinkingConfig.thinkingLevel, "low");
+    assert.equal(bodies[1].generationConfig.thinkingConfig, undefined);
+    // Flag persists for the process: next call omits thinkingConfig up front.
+    const out2 = await new GeminiAdapter("gemini-3.8-flash").analyzeDocument(opts);
+    assert.equal(out2.isRealAi, true);
+    assert.equal(s.calls(), 3);
+    assert.equal(bodies[2].generationConfig.thinkingConfig, undefined);
+  } finally { s.restore(); }
+});
+
+// Runs after the fallback test above: thinkingConfig is now disabled
+// process-wide, so a plain 400 here is a true non-retryable error (1 call).
 test("adapter: 400 -> UNSUPPORTED_MEDIA without retry", async () => {
   const s = stubFetch(async () => ({
     ok: false, status: 400,

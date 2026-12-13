@@ -48,6 +48,19 @@ OUTPUT FORMAT:
 Return pure, valid JSON matching the requested structure without markdown fences or extraneous text.
 `;
 
+/** Set once the API rejects `thinkingConfig`; later calls omit it entirely. */
+let thinkingUnsupported = false;
+
+function hasThinkingConfig(body: unknown): boolean {
+  return !!(body as { generationConfig?: { thinkingConfig?: unknown } })?.generationConfig?.thinkingConfig;
+}
+
+function stripThinkingConfig(body: unknown): unknown {
+  const clone = JSON.parse(JSON.stringify(body)) as { generationConfig?: Record<string, unknown> };
+  if (clone?.generationConfig) delete clone.generationConfig.thinkingConfig;
+  return clone;
+}
+
 export class GeminiAdapter implements AiAdapter {
   readonly providerName = "Google Gemini";
   readonly modelId: string;
@@ -112,6 +125,10 @@ Extract:
       generationConfig: {
         responseMimeType: "application/json",
         temperature: 0.1,
+        // Low thinking: extraction is schema-constrained, so long reasoning
+        // chains only add latency. If the API ever rejects this setting,
+        // callGeminiJson falls back once without it (see thinkingUnsupported).
+        thinkingConfig: { thinkingLevel: "low" },
         // Enforce the exact reply shape at the API level; Zod re-validates the
         // parsed result server-side (schema-valid still != quote-verified).
         responseSchema: {
@@ -318,6 +335,7 @@ Extract:
       generationConfig: {
         responseMimeType: "application/json",
         temperature: 0.1,
+        thinkingConfig: { thinkingLevel: "low" },
         responseSchema: {
           type: "OBJECT",
           properties: {
@@ -360,12 +378,12 @@ Extract:
 
   /** One provider call with a single retry on transient failures; returns parsed JSON. */
   private async callGeminiJson(requestBody: unknown, signal?: AbortSignal): Promise<unknown> {
-    const runCall = async () => {
+    const runCall = async (body: unknown) => {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.modelId}:generateContent?key=${this.apiKey}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
+        body: JSON.stringify(body),
         signal,
       });
 
@@ -387,16 +405,29 @@ Extract:
       return res.json();
     };
 
+    // If the API rejects thinkingConfig (400 mentioning thinking), drop it for
+    // this and all later calls in this process — one wasted call at most, never
+    // a hard failure. Unrelated 400s (bad media etc.) propagate normally.
+    let activeBody = thinkingUnsupported ? stripThinkingConfig(requestBody) : requestBody;
     let data;
     try {
-      data = await runCall();
+      data = await runCall(activeBody);
     } catch (err: unknown) {
-      // Never retry 429: quota exhaustion (daily free-tier limit) does not
-      // clear in 1.5s, so a retry only wastes a second provider call.
-      // Retryable 5xx retains the single retry.
-      if (err instanceof AiAdapterError && err.retryable && err.type !== "RATE_LIMIT") {
+      if (
+        err instanceof AiAdapterError &&
+        err.type === "UNSUPPORTED_MEDIA" &&
+        hasThinkingConfig(activeBody) &&
+        /thinking/i.test(err.message)
+      ) {
+        thinkingUnsupported = true;
+        activeBody = stripThinkingConfig(activeBody);
+        data = await runCall(activeBody);
+      } else if (err instanceof AiAdapterError && err.retryable && err.type !== "RATE_LIMIT") {
+        // Never retry 429: quota exhaustion (daily free-tier limit) does not
+        // clear in 1.5s, so a retry only wastes a second provider call.
+        // Retryable 5xx retains the single retry.
         await new Promise((r) => setTimeout(r, 1500));
-        data = await runCall();
+        data = await runCall(activeBody);
       } else {
         throw err;
       }
